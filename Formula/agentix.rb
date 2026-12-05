@@ -5,15 +5,15 @@ require local_library
 class Agentix < Formula
   desc "Control local coding-agent sessions from IM"
   homepage "https://github.com/tenfyzhong/agentix"
-  url "https://github.com/tenfyzhong/agentix/archive/refs/tags/0.8.5.tar.gz"
-  sha256 "d3f62a7a88935fa23c4f6e9d7e6933dc73bbf9966825271d0e191512890d6c7e"
+  url "https://github.com/tenfyzhong/agentix/archive/refs/tags/0.9.0.tar.gz"
+  sha256 "5a8a4a87dd0f3cb846585ad302e9bab1d7097cd6a73689f601054a58742e4ee1"
   license "MIT"
 
   bottle do
-    root_url "https://github.com/tenfyzhong/agentix/releases/download/0.8.5"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "45f8aa850b8b7d4ce64c78dfb381a32e1c0813be2582415afb6a3130650fb52b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bf9cb0fe690e077156795cc0f61292326c8d7b59a5433833e82059a8e5d656cc"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0c8daa23c5d94d38f95362d906d2b6c40f7ab66fa0d8135e72fa5655a879294a"
+    root_url "https://github.com/tenfyzhong/agentix/releases/download/0.9.0"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a65b05ea4314c8f2629060185dd834aefee6104f53c313c37dbdfe338b7a9266"
+    sha256 cellar: :any_skip_relocation, arm64_linux:   "08dc77180918488d83bf9a0e3e685bca24106056c2751657e5015ba962d32b7d"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b303b2a5af04934d8e8b7e6e4d5762cafe40e195f3260cc640549cb3c197955a"
   end
 
   AgentixLocalBuild.configure(self, "agentix", __dir__)
