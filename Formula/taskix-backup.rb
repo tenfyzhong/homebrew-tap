@@ -5,16 +5,16 @@ class TaskixBackup < Formula
 
   desc "Back up and restore Taskix SQLite databases with rclone"
   homepage "https://github.com/tenfyzhong/agentix"
-  url "https://github.com/tenfyzhong/agentix/archive/refs/tags/0.9.0.tar.gz"
-  sha256 "5a8a4a87dd0f3cb846585ad302e9bab1d7097cd6a73689f601054a58742e4ee1"
+  url "https://github.com/tenfyzhong/agentix/archive/refs/tags/0.9.1.tar.gz"
+  sha256 "abf845f616319237dd20266556dd2fcab644e6fde2f2ae33cc46bb909362c44f"
   license "MIT"
   head "https://github.com/tenfyzhong/agentix.git", branch: "main"
 
   bottle do
-    root_url "https://github.com/tenfyzhong/agentix/releases/download/0.9.0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d2cdbd1481cac43ffeadfed4de7505382d6c22bf47b192dada182e0c7d40d477"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c94dc61045129efa7cbf2949e63a6710aadd7a35f841113cfd5e80b738faa21a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "120b1b56ad8e2ab47b6a3f911ae0837b84e9defa139b8cc8864164624459470d"
+    root_url "https://github.com/tenfyzhong/agentix/releases/download/0.9.1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "819db3b90ea550f4176dce848e58a77690457e254b1aeeb6d8ea036c1db6d045"
+    sha256 cellar: :any_skip_relocation, arm64_linux:   "17a67052b636fb049058b19a2ea302c19be83048a56bbb29f36ae1e734fe79f9"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c93505cfc60f369790c9da14df441d967b7ee88d81055339991f021af63af186"
   end
 
   depends_on "python@3.14"
