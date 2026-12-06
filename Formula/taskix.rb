@@ -119,7 +119,7 @@ class Taskix < Formula
     system bin/"taskix", "obsidian", "setup", "--help"
 
     # The isolated test database has no running Taskix service.
-    offline = shell_output("#{bin}/taskix --help").match?(/^\s+--offline(?:\s|$)/) ? " --offline" : ""
+    offline = " --offline" if shell_output("#{bin}/taskix --help").match?(/^\s+--offline(?:\s|$)/)
     output = shell_output("#{bin}/taskix --config #{testpath}/config.toml --json#{offline} project list")
     result = JSON.parse(output)
     assert_equal true, result["ok"]
