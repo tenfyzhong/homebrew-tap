@@ -118,7 +118,9 @@ class Taskix < Formula
     assert_path_exists testpath/"documents/Dashboard.base"
     system bin/"taskix", "obsidian", "setup", "--help"
 
-    output = shell_output("#{bin}/taskix --config #{testpath}/config.toml --json project list")
+    # The isolated test database has no running Taskix service.
+    offline = shell_output("#{bin}/taskix --help").match?(/^\s+--offline(?:\s|$)/) ? " --offline" : ""
+    output = shell_output("#{bin}/taskix --config #{testpath}/config.toml --json#{offline} project list")
     result = JSON.parse(output)
     assert_equal true, result["ok"]
     assert_equal [], result["result"]

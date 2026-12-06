@@ -90,3 +90,52 @@ puts JSON.generate(f.service.command)
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.deepEqual(JSON.parse(result.stdout).slice(1), ["serve"]);
 });
+
+for (const supportsOffline of [true, false]) {
+    test(`taskix_formula_lists_projects_with_${supportsOffline ? "resident" : "legacy"}_cli`, { skip }, async t => {
+        const directory = await mkdtemp(join(tmpdir(), "taskix-formula-test-"));
+        t.after(() => rm(directory, { recursive: true, force: true }));
+        const result = spawnSync("brew", ["ruby", "-e", `
+require "formulary"
+require "shellwords"
+
+formula = Formulary.from_path(ARGV.fetch(0), :stable)
+directory = Pathname(ARGV.fetch(1))
+supports_offline = ARGV.fetch(2) == "true"
+listed_projects = false
+
+formula.define_singleton_method(:testpath) { directory }
+formula.define_singleton_method(:assert_path_exists) { |_| }
+formula.define_singleton_method(:system) { |*_| }
+formula.define_singleton_method(:assert_equal) do |expected, actual|
+  raise "Expected #{expected.inspect}, got #{actual.inspect}" unless expected == actual
+end
+formula.define_singleton_method(:assert_match) do |expected, actual|
+  pattern = expected.is_a?(Regexp) ? expected : Regexp.new(Regexp.escape(expected))
+  raise "Expected #{actual.inspect} to match #{expected.inspect}" unless pattern.match?(actual)
+end
+formula.define_singleton_method(:shell_output) do |command|
+  args = Shellwords.split(command).drop(1)
+  case args
+  when ["--version"]
+    "taskix #{version}"
+  when ["--help"]
+    supports_offline ? "Options:\\n      --offline   Access local storage directly\\n" : "Options:\\n      --json\\n"
+  else
+    expected = ["--config", (directory/"config.toml").to_s, "--json"]
+    expected << "--offline" if supports_offline
+    expected.concat(%w[project list])
+    raise "Unexpected project list arguments: #{args.inspect}" unless args == expected
+    listed_projects = true
+    '{"ok":true,"result":[]}'
+  end
+end
+
+formula.test
+raise "Formula did not check the initialized project list" unless listed_projects
+`, new URL("../Formula/taskix.rb", import.meta.url).pathname, directory, String(supportsOffline)], {
+            encoding: "utf8", env, timeout: 120_000,
+        });
+        assert.equal(result.status, 0, result.stdout + result.stderr);
+    });
+}
