@@ -86,7 +86,7 @@ brew services restart tenfyzhong/tap/agentix
 
 ### Agenta
 
-Install the development build from the `main` branch:
+Install the development build from the `main` branch.
 
 ```sh
 brew install --HEAD tenfyzhong/tap/agenta
@@ -104,9 +104,46 @@ the current checkout into the Homebrew Cellar. The keg version includes a
 digest of the local build. Run `brew list --versions tenfyzhong/tap/agenta`
 to see the installed versions.
 
-Configure [Rex and your agent CLIs](https://github.com/tenfyzhong/agenta#quick-start)
-before delegating tasks. An Agenta CLI or MCP request starts the local bus on
-demand. Use `agenta paths` to find your configuration and data directories.
+Start Agenta as the account that uses Rex and the agent CLIs. If you used
+Agenta before enabling the Homebrew service, run `agenta stop` first to
+release the daemon's socket and port.
+
+```sh
+brew services start tenfyzhong/tap/agenta
+```
+
+Agenta listens on `http://127.0.0.1:2200/mcp` by default. To change the port,
+set `mcp_port` in `~/.config/agenta/config.toml`.
+
+```toml
+mcp_port = 3200
+```
+
+Run `agenta paths` to find the active configuration directory. If you use
+custom directories, set the same variables in Homebrew's service environment.
+[Homebrew service settings](https://docs.brew.sh/Manpage#services-subcommand)
+
+Restart the service after changing the port.
+
+```sh
+brew services restart tenfyzhong/tap/agenta
+```
+
+Run `agenta mcp setup` from your project to configure detected agent clients.
+Use `agenta mcp setup codex claude` to select clients or
+`agenta mcp setup --dry-run` to preview the changes.
+Install Rex and sign in to at least one supported agent CLI before delegating.
+The service searches Homebrew's binary directories, system directories,
+`~/.local/bin`, and `~/go/bin` for worker executables.
+[Agenta setup guide](https://github.com/tenfyzhong/agenta#configure-mcp)
+
+```sh
+brew services stop tenfyzhong/tap/agenta
+```
+
+Local Agenta commands can start the daemon again on demand. The Homebrew
+service writes output and errors to `var/log/agenta.log` and
+`var/log/agenta.err.log` under the Homebrew prefix.
 
 ### Agentix
 
