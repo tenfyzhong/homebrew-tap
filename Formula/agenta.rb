@@ -49,6 +49,15 @@ class Agenta < Formula
     end
   end
 
+  service do
+    run [opt_bin/"agenta", "serve"]
+    keep_alive true
+    stop_timeout 30
+    environment_variables PATH: "#{std_service_path_env}:#{Dir.home}/.local/bin:#{Dir.home}/go/bin"
+    log_path var/"log/agenta.log"
+    error_log_path var/"log/agenta.err.log"
+  end
+
   test do
     package_manifest = pkgshare/"agenta-local.json"
     version_string = if build.head? || package_manifest.file?
