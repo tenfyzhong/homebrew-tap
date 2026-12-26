@@ -70,6 +70,7 @@ brew services restart tenfyzhong/tap/agentix
 
 | Formula | Description | Project |
 | --- | --- | --- |
+| [`agenta`](Formula/agenta.rb) | Coordinate local coding agents through a shared message bus. | [Agenta](https://github.com/tenfyzhong/agenta) |
 | [`agentix`](Formula/agentix.rb) | Control local coding-agent sessions from IM. | [Agentix](https://github.com/tenfyzhong/agentix) |
 | [`dashdog`](Formula/dashdog.rb) | Generate docsets for Dash. | [dashdog](https://github.com/tenfyzhong/dashdog) |
 | [`gg`](Formula/gg.rb) | Manage Go versions. | [gg](https://github.com/tenfyzhong/gg) |
@@ -82,6 +83,30 @@ brew services restart tenfyzhong/tap/agentix
 | [`taskix-backup`](Formula/taskix-backup.rb) | Back up and restore Taskix SQLite databases with rclone. | [Taskix backups](https://github.com/tenfyzhong/agentix/wiki/Backup-and-Recovery) |
 
 ## Setup
+
+### Agenta
+
+Install the development build from the `main` branch:
+
+```sh
+brew install --HEAD tenfyzhong/tap/agenta
+agenta paths
+```
+
+After the first stable formula update merges, install with
+`brew install tenfyzhong/tap/agenta`. Releases include native Homebrew
+bottles for macOS ARM64, Linux ARM64 and Linux x86-64. Homebrew uses Go
+to build the tagged source on platforms without a matching bottle and to
+build `--HEAD`.
+
+From an Agenta checkout, run `make update VERSION=local` to build and install
+the current checkout into the Homebrew Cellar. The keg version includes a
+digest of the local build. Run `brew list --versions tenfyzhong/tap/agenta`
+to see the installed versions.
+
+Configure [Rex and your agent CLIs](https://github.com/tenfyzhong/agenta#quick-start)
+before delegating tasks. An Agenta CLI or MCP request starts the local bus on
+demand. Use `agenta paths` to find your configuration and data directories.
 
 ### Agentix
 
@@ -283,6 +308,26 @@ brew upgrade tenfyzhong/tap/agentix tenfyzhong/tap/taskix
 ```
 
 Replace the formula names with those you have installed.
+
+### Updating Agenta
+
+The Agenta release workflow runs the formula updater against the tagged
+source archive. It builds, tests and pours a native bottle on each supported
+runner, uploads the bottles to the GitHub release, then opens a formula
+update PR in this tap. Merge the PR to make the new version available
+through Homebrew.
+
+To prepare the source recipe from an existing Git tag, run the updater in
+a tap checkout.
+
+```sh
+env AGENTA_TAG=v1.2.3 node scripts/update-agenta.mjs
+node --test tests/agenta.test.mjs
+```
+
+The updater records the SHA-256 of the tagged archive and removes the old
+bottle block. The release workflow merges fresh bottle metadata using
+`brew bottle --merge --write --no-commit`.
 
 ### Updating the Ollaya Formula from n8n
 
