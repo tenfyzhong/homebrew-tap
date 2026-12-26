@@ -112,11 +112,18 @@ release the daemon's socket and port.
 brew services start tenfyzhong/tap/agenta
 ```
 
-Current HTTP-capable builds listen on `http://127.0.0.1:2200/mcp`. To use
-a different port, set `"mcp_port"` in `~/.config/agenta/config.json` and restart
-the service. Run `agenta paths` to see the directories for your current
-environment. If you use custom directories, set the same variables in
-Homebrew's service environment. [Homebrew service settings](https://docs.brew.sh/Manpage#services-subcommand)
+Agenta listens on `http://127.0.0.1:2200/mcp` by default. To change the port,
+set `mcp_port` in `~/.config/agenta/config.toml`.
+
+```toml
+mcp_port = 3200
+```
+
+Run `agenta paths` to find the active configuration directory. If you use
+custom directories, set the same variables in Homebrew's service environment.
+[Homebrew service settings](https://docs.brew.sh/Manpage#services-subcommand)
+
+Restart the service after changing the port.
 
 ```sh
 brew services restart tenfyzhong/tap/agenta
