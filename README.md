@@ -70,6 +70,7 @@ brew services restart tenfyzhong/tap/agentix
 
 | Formula | Description | Project |
 | --- | --- | --- |
+| [`agenta`](Formula/agenta.rb) | Coordinate local coding agents through a shared message bus. | [Agenta](https://github.com/tenfyzhong/agenta) |
 | [`agentix`](Formula/agentix.rb) | Control local coding-agent sessions from IM. | [Agentix](https://github.com/tenfyzhong/agentix) |
 | [`dashdog`](Formula/dashdog.rb) | Generate docsets for Dash. | [dashdog](https://github.com/tenfyzhong/dashdog) |
 | [`gg`](Formula/gg.rb) | Manage Go versions. | [gg](https://github.com/tenfyzhong/gg) |
@@ -82,6 +83,24 @@ brew services restart tenfyzhong/tap/agentix
 | [`taskix-backup`](Formula/taskix-backup.rb) | Back up and restore Taskix SQLite databases with rclone. | [Taskix backups](https://github.com/tenfyzhong/agentix/wiki/Backup-and-Recovery) |
 
 ## Setup
+
+### Agenta
+
+Install the development build from the `main` branch:
+
+```sh
+brew install --HEAD tenfyzhong/tap/agenta
+agenta paths
+```
+
+After the first stable formula update has been merged, install the release
+with `brew install tenfyzhong/tap/agenta`. The release supplies binaries for
+macOS and Linux on ARM64 and x86-64. Homebrew installs Go when building
+`--HEAD` from source.
+
+Configure [Rex and your agent CLIs](https://github.com/tenfyzhong/agenta#quick-start)
+before delegating tasks. An Agenta CLI or MCP request starts the local bus on
+demand. Use `agenta paths` to find your configuration and data directories.
 
 ### Agentix
 
@@ -283,6 +302,34 @@ brew upgrade tenfyzhong/tap/agentix tenfyzhong/tap/taskix
 ```
 
 Replace the formula names with those you have installed.
+
+### Updating Agenta
+
+The Agenta release workflow runs [the formula updater](scripts/update-agenta.mjs)
+after publishing a stable tag. The updater verifies the four binary archives
+against the release's `SHA256SUMS`. The workflow then opens a formula update PR
+in this tap. Merge the PR to make the new version available through Homebrew.
+
+To prepare the same formula update locally from a published tag, run the
+updater in a tap checkout. Add `GH_TOKEN` to use authenticated GitHub API
+requests when needed.
+
+```sh
+env AGENTA_TAG=v1.2.3 node scripts/update-agenta.mjs
+node --test tests/agenta.test.mjs
+```
+
+To verify a local Agenta release build against the updater before publishing,
+pass the directory containing the archives and `SHA256SUMS`:
+
+```sh
+env AGENTA_RELEASE_DIR=/absolute/path/to/agenta/dist AGENTA_TAG=v1.2.3 \
+  node --test tests/agenta.test.mjs
+```
+
+The test leaves the checkout's `Formula/agenta.rb` intact. With Homebrew
+available it checks all four platform selections and runs the native archive
+through the formula's install and test blocks in a temporary directory.
 
 ### Updating the Ollaya Formula from n8n
 
