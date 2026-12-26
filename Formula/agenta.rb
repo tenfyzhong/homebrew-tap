@@ -1,26 +1,62 @@
+# frozen_string_literal: true
+
+require "digest"
+require "json"
+require "uri"
+
+# Install Agenta from source, a bottle, or a local build archive.
 class Agenta < Formula
   desc "Coordinate local coding agents through a shared message bus"
   homepage "https://github.com/tenfyzhong/agenta"
+  # BEGIN AGENTA RELEASE
+  # END AGENTA RELEASE
   license "MIT"
 
-  head do
-    url "https://github.com/tenfyzhong/agenta.git", branch: "main"
+  def self.local_package
+    archive = ENV.fetch("HOMEBREW_AGENTA_LOCAL_ARCHIVE", "")
+    unless archive.empty?
+      valid_archive = Pathname(archive).absolute? && archive.end_with?(".tar.gz") && File.file?(archive)
+      raise "HOMEBREW_AGENTA_LOCAL_ARCHIVE must point to an existing absolute .tar.gz path" unless valid_archive
+
+      return { "archive" => archive, "sha256" => Digest::SHA256.file(archive).hexdigest }
+    end
+
+    manifest = File.expand_path("../share/agenta/agenta-local.json", __dir__)
+    JSON.parse(File.read(manifest)) if File.file?(manifest)
+  end
+
+  if (package = local_package)
+    archive_url = URI::DEFAULT_PARSER.escape(package.fetch("archive"), %r{[^\w./~-]})
+    checksum = package.fetch("sha256")
+    identity = checksum[0, 12]
+    url "file://#{archive_url}"
+    sha256 checksum
+    version "0.0.0-local.#{identity}"
+  else
+    head "https://github.com/tenfyzhong/agenta.git", branch: "main"
     depends_on "go" => :build
   end
 
-  # BEGIN AGENTA RELEASE
-  # END AGENTA RELEASE
-
   def install
-    if build.head?
-      system "go", "build", *std_go_args(output: bin/"agenta", ldflags: "-s -w -X main.version=dev"), "./cmd/agenta"
-    else
+    package = self.class.local_package
+    if package
       bin.install "agenta"
+      (pkgshare/"agenta-local.json").write(JSON.generate(package))
+    else
+      version_string = build.head? ? "dev" : version.to_s
+      system "go", "build", *std_go_args(output: bin/"agenta", ldflags: "-X main.version=#{version_string}"),
+             "./cmd/agenta"
     end
   end
 
   test do
-    assert_equal (build.head? ? "dev" : version.to_s), shell_output("#{bin}/agenta version").strip
+    package_manifest = pkgshare/"agenta-local.json"
+    version_string = if build.head? || package_manifest.file?
+      "dev"
+    else
+      version.to_s
+    end
+    assert_equal version_string, shell_output("#{bin}/agenta version").strip
     ENV["AGENTA_HOME"] = (testpath/"data").to_s
     ENV["XDG_CONFIG_HOME"] = (testpath/"config").to_s
     paths = JSON.parse(shell_output("#{bin}/agenta paths"))
