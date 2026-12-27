@@ -9,8 +9,17 @@ class Agenta < Formula
   desc "Coordinate local coding agents through a shared message bus"
   homepage "https://github.com/tenfyzhong/agenta"
   # BEGIN AGENTA RELEASE
+  url "https://github.com/tenfyzhong/agenta/archive/refs/tags/0.1.0.tar.gz"
+  sha256 "7e21b36c598f94a1bd84b448d45a44d3e27b7d27b0613c6f4dcda207df33ecdc"
   # END AGENTA RELEASE
   license "MIT"
+
+  bottle do
+    root_url "https://github.com/tenfyzhong/agenta/releases/download/0.1.0"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a3192b93bf4cb031f17ca4f2b7ab1eb08ee92e4039fe35264e4845815da48b82"
+    sha256 cellar: :any_skip_relocation, arm64_linux:   "b195b4fc901bece80412386566d47209a661301f4c73539c7af37224fd3a9a5e"
+    sha256 cellar: :any,                 x86_64_linux:  "6682e27aae058f13955d0b466f3933e74075908d4ad0efef0658a4c70228ce44"
+  end
 
   def self.local_package
     archive = ENV.fetch("HOMEBREW_AGENTA_LOCAL_ARCHIVE", "")
