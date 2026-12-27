@@ -8,15 +8,15 @@ require local_library
 class Taskix < Formula
   desc "Coordinate agent tasks with leases, plans, and Markdown boards"
   homepage "https://github.com/tenfyzhong/agentix"
-  url "https://github.com/tenfyzhong/agentix/archive/refs/tags/0.9.2.tar.gz"
-  sha256 "f5149f79014c40287a85291026dbdfb361bafb4a06ec126895f3720f828c7556"
+  url "https://github.com/tenfyzhong/agentix/archive/refs/tags/0.10.0.tar.gz"
+  sha256 "e2167b813cc323e7117a17d0eb9aa4d1ca6d7e94e0da9c732294e2fd680b71ac"
   license "MIT"
 
   bottle do
-    root_url "https://github.com/tenfyzhong/agentix/releases/download/0.9.2"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "1936ab7424a69616acd8c34691be5b258d06621a48ed52c945d5f7f3d15cda44"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "87b37bc610c458bae66ff9a7e3aa9df54132192080cd7ba3b2f051ac0e4093e9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1bcfa404e45d2bbd1936589e6cf05370c1dfadf403bdb784808d0347236be81e"
+    root_url "https://github.com/tenfyzhong/agentix/releases/download/0.10.0"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "17278a049f009d25bb7de3e225060edefdebb753a1e4c6cf9724ea35bc1574ec"
+    sha256 cellar: :any_skip_relocation, arm64_linux:   "8c09e64149fdb81770c9d28d4b64192fc903908942b8ff16737c8544b7cf8426"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f5f17c6a50944038895ac26810da523c20ca88a2db283ab0033a4c16d4fc2eca"
   end
 
   AgentixLocalBuild.configure(self, "taskix", __dir__)
