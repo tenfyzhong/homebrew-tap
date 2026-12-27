@@ -93,11 +93,14 @@ brew install --HEAD tenfyzhong/tap/agenta
 agenta paths
 ```
 
-After the first stable formula update merges, install with
+Install the stable release with
 `brew install tenfyzhong/tap/agenta`. Releases include native Homebrew
 bottles for macOS ARM64, Linux ARM64 and Linux x86-64. Homebrew uses Go
 to build the tagged source on platforms without a matching bottle and to
 build `--HEAD`.
+
+For builds that support `agenta completion`, the formula installs Bash,
+Zsh and Fish completions from the executable. This includes local builds.
 
 From an Agenta checkout, run `make update VERSION=local` to build and install
 the current checkout into the Homebrew Cellar. The keg version includes a
@@ -361,6 +364,9 @@ a tap checkout.
 env AGENTA_TAG=v1.2.3 node scripts/update-agenta.mjs
 node --test tests/agenta.test.mjs
 ```
+
+Set `AGENTA_TEST_BINARY` to the path of a local Agenta build to test
+completion installation with that executable in a temporary directory.
 
 The updater records the SHA-256 of the tagged archive and removes the old
 bottle block. The release workflow merges fresh bottle metadata using

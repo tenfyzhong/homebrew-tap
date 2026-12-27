@@ -56,6 +56,13 @@ class Agenta < Formula
       system "go", "build", *std_go_args(output: bin/"agenta", ldflags: "-X main.version=#{version_string}"),
              "./cmd/agenta"
     end
+
+    generate_completions_from_executable bin/"agenta", "completion" if supports_completions?
+  end
+
+  # The 0.1.0 release and older local archives predate the completion command.
+  def supports_completions?
+    Utils.safe_popen_read(bin/"agenta", "help").include?("agenta completion ")
   end
 
   service do
@@ -75,6 +82,11 @@ class Agenta < Formula
       version.to_s
     end
     assert_equal version_string, shell_output("#{bin}/agenta version").strip
+    if supports_completions?
+      assert_path_exists bash_completion/"agenta"
+      assert_path_exists zsh_completion/"_agenta"
+      assert_path_exists fish_completion/"agenta.fish"
+    end
     ENV["AGENTA_HOME"] = (testpath/"data").to_s
     ENV["XDG_CONFIG_HOME"] = (testpath/"config").to_s
     paths = JSON.parse(shell_output("#{bin}/agenta paths"))
