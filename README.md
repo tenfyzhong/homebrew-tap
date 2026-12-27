@@ -164,6 +164,39 @@ Edit `~/.config/agentix/config.toml` for your environment, then start the servic
 brew services start tenfyzhong/tap/agentix
 ```
 
+#### Codex shell integration
+
+Install Codex CLI 0.153.0 or later with the official standalone installer and
+use the default `[agent.codex]` endpoints. Check whether your Agentix build
+includes the integration with `agentix setup codex --help`. Agentix 0.9.2
+predates this command.
+
+Run setup once per shell you use with Codex.
+
+```sh
+agentix setup codex
+```
+
+Agentix detects the shell automatically. To select one explicitly, pass
+`--shell fish`, `--shell zsh`, or `--shell bash`. Setup adds a managed entry
+to your shell startup configuration and installs a Codex launcher under
+`~/.local/share/agentix/bin`. The launcher starts a shared Agentix proxy on
+demand for supported interactive commands. Codex keeps its native daemon
+socket.
+
+Open a new terminal and run `codex` as usual. With Agentix running, check that
+your new session appears in `agentix client sessions` or the bot's `/sessions`
+list. For a session that was already running before setup, open a new terminal
+and select the session with `codex resume`.
+
+To remove the integration, run the following command in each shell where you
+enabled it, or pass the corresponding `--shell` option. Open a new terminal
+after removal.
+
+```sh
+agentix setup codex --uninstall
+```
+
 ### Taskix
 
 Install the stable release:
@@ -183,6 +216,18 @@ taskix init --help
 To build from the Agentix `main` branch instead, follow
 [Development versions](#development-versions), including the unlink step if the
 stable version is already installed.
+
+#### Obsidian integration
+
+Taskix boards require Obsidian 1.14 or later with the built-in Bases plugin
+enabled. After initializing Taskix and configuring the vault, run
+`taskix setup obsidian` to install the boards and the Taskix Sync plugin.
+Check for the command with `taskix setup obsidian --help`. For Taskix 0.9.2,
+run `taskix obsidian setup`.
+
+To skip automatic reload, close Obsidian, run setup with `--no-reload`, and
+reopen the vault. Once `taskix status` shows that the Taskix service is online,
+run `taskix sync` to synchronize the managed documents.
 
 #### Taskix service
 

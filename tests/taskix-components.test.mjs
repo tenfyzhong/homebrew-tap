@@ -91,8 +91,12 @@ puts JSON.generate(f.service.command)
     assert.deepEqual(JSON.parse(result.stdout).slice(1), ["serve"]);
 });
 
-for (const supportsOffline of [true, false]) {
-    test(`taskix_formula_lists_projects_with_${supportsOffline ? "resident" : "legacy"}_cli`, { skip }, async t => {
+for (const [variant, supportsOffline, supportsSetup] of [
+    ["current", true, true],
+    ["resident", true, false],
+    ["legacy", false, false],
+]) {
+    test(`taskix_formula_checks_setup_and_lists_projects_with_${variant}_cli`, { skip }, async t => {
         const directory = await mkdtemp(join(tmpdir(), "taskix-formula-test-"));
         t.after(() => rm(directory, { recursive: true, force: true }));
         const result = spawnSync("brew", ["ruby", "-e", `
@@ -102,11 +106,15 @@ require "shellwords"
 formula = Formulary.from_path(ARGV.fetch(0), :stable)
 directory = Pathname(ARGV.fetch(1))
 supports_offline = ARGV.fetch(2) == "true"
+supports_setup = ARGV.fetch(3) == "true"
 listed_projects = false
+setup_help = []
 
 formula.define_singleton_method(:testpath) { directory }
 formula.define_singleton_method(:assert_path_exists) { |_| }
-formula.define_singleton_method(:system) { |*_| }
+formula.define_singleton_method(:system) do |_, *args|
+  setup_help << args if args.include?("setup")
+end
 formula.define_singleton_method(:assert_equal) do |expected, actual|
   raise "Expected #{expected.inspect}, got #{actual.inspect}" unless expected == actual
 end
@@ -120,7 +128,8 @@ formula.define_singleton_method(:shell_output) do |command|
   when ["--version"]
     "taskix #{version}"
   when ["--help"]
-    supports_offline ? "Options:\\n      --offline   Access local storage directly\\n" : "Options:\\n      --json\\n"
+    commands = supports_setup ? "Commands:\\n  setup   Install a local integration\\n" : ""
+    commands + (supports_offline ? "Options:\\n      --offline   Access local storage directly\\n" : "Options:\\n      --json\\n")
   else
     expected = ["--config", (directory/"config.toml").to_s, "--json"]
     expected << "--offline" if supports_offline
@@ -132,8 +141,11 @@ formula.define_singleton_method(:shell_output) do |command|
 end
 
 formula.test
+expected_help = supports_setup ? %w[setup obsidian --help] : %w[obsidian setup --help]
+raise "Unexpected setup invocation: #{setup_help.inspect}" unless setup_help == [expected_help]
+raise "Missing setup instructions" unless formula.caveats.include?("taskix #{expected_help.take(2).join(' ')}")
 raise "Formula did not check the initialized project list" unless listed_projects
-`, new URL("../Formula/taskix.rb", import.meta.url).pathname, directory, String(supportsOffline)], {
+`, new URL("../Formula/taskix.rb", import.meta.url).pathname, directory, String(supportsOffline), String(supportsSetup)], {
             encoding: "utf8", env, timeout: 120_000,
         });
         assert.equal(result.status, 0, result.stdout + result.stderr);
