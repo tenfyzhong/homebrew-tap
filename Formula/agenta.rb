@@ -9,16 +9,16 @@ class Agenta < Formula
   desc "Coordinate local coding agents through a shared message bus"
   homepage "https://github.com/tenfyzhong/agenta"
   # BEGIN AGENTA RELEASE
-  url "https://github.com/tenfyzhong/agenta/archive/refs/tags/0.1.0.tar.gz"
-  sha256 "7e21b36c598f94a1bd84b448d45a44d3e27b7d27b0613c6f4dcda207df33ecdc"
+  url "https://github.com/tenfyzhong/agenta/archive/refs/tags/0.1.1.tar.gz"
+  sha256 "53a8244a75c816f1b6d07c6219fb3775a69b7949a6ae093e3508fbf3be20082e"
   # END AGENTA RELEASE
   license "MIT"
 
   bottle do
-    root_url "https://github.com/tenfyzhong/agenta/releases/download/0.1.0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a3192b93bf4cb031f17ca4f2b7ab1eb08ee92e4039fe35264e4845815da48b82"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b195b4fc901bece80412386566d47209a661301f4c73539c7af37224fd3a9a5e"
-    sha256 cellar: :any,                 x86_64_linux:  "6682e27aae058f13955d0b466f3933e74075908d4ad0efef0658a4c70228ce44"
+    root_url "https://github.com/tenfyzhong/agenta/releases/download/0.1.1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "564ee859e26e2767dc2076f5ce3be3a0c9e09dc8de716aa836c6be23e7ccae58"
+    sha256 cellar: :any_skip_relocation, arm64_linux:   "98dff20033cf7441a3bf21a679c172373d90fff8055507d31f66661c152a9cdb"
+    sha256 cellar: :any,                 x86_64_linux:  "d7cc41f9f0472ee8e90678f143cc5c4236ee4efb48582f76b35b9696f2b2f593"
   end
 
   def self.local_package
