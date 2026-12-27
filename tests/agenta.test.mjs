@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -178,6 +178,58 @@ test("Homebrew loads source, HEAD and local archive formulas with the correct de
         JSON.stringify({ archive, sha256: localConfig.checksum }));
     await rm(archive);
     assert.deepEqual(JSON.parse(brewRuby(ruby, [installed])), localConfig);
+});
+
+test("Homebrew installs completions from the packaged CLI and accepts older builds", {
+    skip: !hasHomebrew,
+    timeout: 120_000,
+}, async t => {
+    const directory = await mkdtemp(join(tmpdir(), "agenta-completions-"));
+    t.after(() => rm(directory, { recursive: true, force: true }));
+    const archive = join(directory, "local.tar.gz");
+    await writeFile(archive, "local archive fixture");
+    const ruby = `
+        require "formulary"
+        path = Pathname(ARGV.fetch(0))
+        formula = Formulary.from_contents("agenta", path, path.read)
+        root = Pathname(ARGV.fetch(1))
+        formula.define_singleton_method(:prefix) { |*| root/"keg" }
+        formula.pkgshare.mkpath
+        Dir.chdir(root) { formula.install }
+    `;
+    for (const legacy of [false, true]) {
+        const root = join(directory, legacy ? "legacy" : "current");
+        await mkdir(root);
+        const binary = !legacy && process.env.AGENTA_TEST_BINARY;
+        if (binary) {
+            await copyFile(binary, join(root, "agenta"));
+        } else {
+            await writeFile(join(root, "agenta"), `#!/bin/sh
+case "$1" in
+    help) echo "  agenta ${legacy ? "version" : "completion <bash|zsh|fish>"}" ;;
+    completion) ${legacy ? "exit 1" : 'echo "complete $2"'} ;;
+    *) exit 1 ;;
+esac
+`, { mode: 0o755 });
+        }
+        brewRuby(ruby, [fileURLToPath(formulaPath), root], { HOMEBREW_AGENTA_LOCAL_ARCHIVE: archive });
+        for (const [shell, file] of [
+            ["bash", "etc/bash_completion.d/agenta"],
+            ["zsh", "share/zsh/site-functions/_agenta"],
+            ["fish", "share/fish/vendor_completions.d/agenta.fish"],
+        ]) {
+            const script = readFile(join(root, "keg", file), "utf8");
+            if (legacy) {
+                await assert.rejects(script, { code: "ENOENT" });
+            } else {
+                const expected = binary
+                    ? spawnSync(binary, ["completion", shell], { encoding: "utf8" }).stdout
+                    : "complete " + shell + "\n";
+                assert.ok(expected);
+                assert.equal(await script, expected);
+            }
+        }
+    }
 });
 
 test("Homebrew generates login service files for the foreground Agenta daemon", {
