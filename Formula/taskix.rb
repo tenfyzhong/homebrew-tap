@@ -70,9 +70,10 @@ class Taskix < Formula
       When upgrading, keep your existing configuration and review the example
       for new settings.
 
-      After configuring Taskix, run these commands after installation or upgrade:
-        taskix obsidian setup
-        taskix sync
+      After installation or upgrade, configure the Obsidian vault.
+      If taskix --help lists setup, run
+        taskix setup obsidian
+      On older builds such as 0.9.2, use taskix obsidian setup instead.
 
       Configure [memory] in config.toml. Builds containing Agentix PR #200 load
       taskix.env beside config.toml; put TASKIX_MEMORY_ENABLED=true and provider
@@ -85,7 +86,7 @@ class Taskix < Formula
       Restart the service and resident plugins after editing env files or shell
       variables. For TOML changes affecting future service work, use:
         taskix reload
-      Check the service with taskix status.
+      Once taskix status reports the service is online, run taskix sync.
       Legacy release 0.5.0 uses taskix memory serve, reload and status instead.
     EOS
   end
@@ -96,7 +97,8 @@ class Taskix < Formula
 
     assert_match "cp -n #{pkgshare}/taskix.example.toml ~/.config/taskix/config.toml", caveats
     assert_match "Then edit ~/.config/taskix/config.toml", caveats
-    assert_match(/taskix obsidian setup\s+taskix sync/, caveats)
+    assert_match "taskix setup obsidian", caveats
+    assert_match "taskix sync", caveats
     assert_match "brew services start tenfyzhong/tap/taskix", caveats
 
     assert_path_exists bash_completion/"taskix"
@@ -116,10 +118,12 @@ class Taskix < Formula
     assert_path_exists testpath/"config.toml"
     assert_path_exists testpath/"tasks.sqlite3"
     assert_path_exists testpath/"documents/Dashboard.base"
-    system bin/"taskix", "obsidian", "setup", "--help"
+    help = shell_output("#{bin}/taskix --help")
+    setup = help.match?(/^\s+setup\s/) ? %w[setup obsidian] : %w[obsidian setup]
+    system bin/"taskix", *setup, "--help"
 
     # The isolated test database has no running Taskix service.
-    offline = " --offline" if shell_output("#{bin}/taskix --help").match?(/^\s+--offline(?:\s|$)/)
+    offline = " --offline" if help.match?(/^\s+--offline(?:\s|$)/)
     output = shell_output("#{bin}/taskix --config #{testpath}/config.toml --json#{offline} project list")
     result = JSON.parse(output)
     assert_equal true, result["ok"]

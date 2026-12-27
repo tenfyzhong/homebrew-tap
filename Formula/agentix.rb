@@ -53,17 +53,29 @@ class Agentix < Formula
 
   def caveats
     <<~EOS
-      Create the default configuration before starting Agentix:
+      For a first-time installation, copy the example configuration.
         mkdir -p ~/.config/agentix
-        cp #{pkgshare}/agentix.example.toml ~/.config/agentix/config.toml
+        cp -n #{pkgshare}/agentix.example.toml ~/.config/agentix/config.toml
 
       Builds containing Agentix PR #200 also load agentix.env beside config.toml.
       Put environment defaults and credentials there; inherited variables win.
       This is not available in stable 0.7.3. See the tap README for migration.
       Restart the service and resident plugins after editing the env file.
 
-      Then edit the configuration and start the service:
+      Edit ~/.config/agentix/config.toml and start the service.
         brew services start tenfyzhong/tap/agentix
+
+      For optional Codex integration, install the official standalone Codex CLI
+      (0.153.0 or later). Check that agentix --help lists setup. Agentix 0.9.2
+      predates this command.
+      Run once in each shell you use (fish, zsh or bash).
+        agentix setup codex
+      Setup adds ~/.local/share/agentix/bin to your shell's PATH. Use
+      --shell fish, --shell zsh or --shell bash to select a shell explicitly.
+      Open a new terminal and run codex as usual. The shared proxy starts
+      on demand. Check the session with agentix client sessions.
+      Before removing Agentix, undo setup in each configured shell.
+        agentix setup codex --uninstall
     EOS
   end
 
@@ -80,6 +92,9 @@ class Agentix < Formula
     assert_path_exists fish_completion/"agentix.fish"
     assert_path_exists pkgshare/"agentix.example.toml"
     assert_match "agentix ", shell_output("#{bin}/agentix --version")
+    if shell_output("#{bin}/agentix --help").match?(/^\s+setup\s/)
+      assert_match "--uninstall", shell_output("#{bin}/agentix setup codex --help")
+    end
     if !build.head? && !local_build
       assert_match version.to_s, shell_output("#{bin}/agentix --version")
     end
