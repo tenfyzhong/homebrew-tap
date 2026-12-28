@@ -65,6 +65,17 @@ class Agenta < Formula
     Utils.safe_popen_read(bin/"agenta", "help").include?("agenta completion ")
   end
 
+  def caveats
+    <<~EOS
+      Homebrew installs the Agenta CLI. To install or refresh agent plugins
+      for detected clients, run the following after installation or upgrade.
+        agenta install
+
+      Preview commands and file paths with agenta install --dry-run.
+      Restart the affected clients to load the plugins.
+    EOS
+  end
+
   test do
     package_manifest = pkgshare/"agenta-local.json"
     version_string = if build.head? || package_manifest.file?

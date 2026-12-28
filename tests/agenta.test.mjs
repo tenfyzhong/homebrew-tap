@@ -70,6 +70,8 @@ test("prepares the tagged source recipe and removes obsolete bottles", async () 
         assert.ok(!bumped.formula.includes(fixture.url));
         assert.doesNotMatch(bumped.formula, /^  bottle do$/m);
         assert.doesNotMatch(bumped.formula, /^  service do$/m);
+        assert.match(bumped.formula, /def caveats[\s\S]*?agent plugins[\s\S]*?\n +agenta install\n/);
+        assert.doesNotMatch(bumped.formula, /agenta setup|system .*agenta.*"install"/);
         const retry = await prepareUpdate(bumped.formula, { tag: next, request: nextSource.request });
         assert.equal(retry.changed, false);
         const sameRelease = await prepareUpdate(withBottle(bumped.formula, next), {
