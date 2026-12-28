@@ -108,8 +108,8 @@ digest of the local build. Run `brew list --versions tenfyzhong/tap/agenta`
 to see the installed versions.
 
 Install Rex and sign in to at least one supported agent CLI before delegating.
-Homebrew installs the CLI. Run the following to install agent plugins for
-detected clients after installation or an upgrade.
+After installing or upgrading the CLI, run the following to install agent
+plugins for detected clients from [GitHub](https://github.com/tenfyzhong/agenta).
 
 ```sh
 agenta install

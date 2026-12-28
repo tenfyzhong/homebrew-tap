@@ -67,8 +67,8 @@ class Agenta < Formula
 
   def caveats
     <<~EOS
-      Homebrew installs the Agenta CLI. To install or refresh agent plugins
-      for detected clients, run the following after installation or upgrade.
+      After installing or upgrading the CLI, install or refresh agent plugins
+      for detected clients from https://github.com/tenfyzhong/agenta
         agenta install
 
       Preview commands and file paths with agenta install --dry-run.
