@@ -65,9 +65,18 @@ class Agentix < Formula
       Edit ~/.config/agentix/config.toml and start the service.
         brew services start tenfyzhong/tap/agentix
 
-      For optional Codex integration, install the official standalone Codex CLI
-      (0.153.0 or later). Check that agentix --help lists setup. Agentix 0.9.2
-      predates this command.
+      To install or incrementally update Agentix host integrations and plugins
+      (Codex shell wrapper and Agentix Bridge plugins for detected hosts:
+      codex, agy, claude, pi, omp, opencode), check that agentix --help lists
+      setup and run:
+        agentix setup
+
+      You can also configure a single host (for example `agentix setup agy` or
+      `agentix setup claude`), rerun `agentix setup` after upgrades to update
+      plugins via Git without re-cloning, or pass `--ref <branch-or-tag>`.
+
+      For Codex integration, install the official standalone Codex CLI
+      (0.153.0 or later). Agentix 0.9.2 predates the setup command.
       Run once in each shell you use (fish, zsh or bash).
         agentix setup codex
       Setup adds ~/.local/share/agentix/bin to your shell's PATH. Use

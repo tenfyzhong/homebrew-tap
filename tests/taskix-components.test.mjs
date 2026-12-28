@@ -45,6 +45,14 @@ test("taskix_service_uses_top_level_serve_and_documents_reload", () => {
     assert.match(formula, /taskix reload/);
 });
 
+test("taskix_caveats_explain_setup_for_obsidian_and_host_plugins", () => {
+    const caveats = formula.match(/  def caveats\n([\s\S]*?)\n  end/)[1];
+    assert.match(caveats, /^\s+taskix setup$/m);
+    assert.match(caveats, /^\s+taskix setup obsidian$/m);
+    assert.match(caveats, /taskix setup codex/);
+    assert.match(caveats, /taskix setup agy/);
+});
+
 for (const [spec, version, args] of [
     ["stable", "0.5.0", ["memory", "serve"]],
     ["stable", "0.5.1", ["serve"]],
