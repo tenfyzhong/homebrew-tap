@@ -10,10 +10,12 @@ const formula = await readFile(new URL(`../Formula/${name}.rb`, import.meta.url)
 const env = { ...process.env, HOMEBREW_NO_AUTO_UPDATE: "1", HOMEBREW_DEVELOPER: "1" };
 const skip = spawnSync("brew", ["--version"], { encoding: "utf8" }).status !== 0;
 
-test("agentix_caveats_explain_optional_codex_setup_and_removal", () => {
+test("agentix_caveats_explain_setup_for_all_hosts_and_codex_removal", () => {
     const caveats = formula.match(/  def caveats\n([\s\S]*?)\n  end/)[1];
     assert.match(caveats, /agentix --help/);
+    assert.match(caveats, /^\s+agentix setup$/m);
     assert.match(caveats, /^\s+agentix setup codex$/m);
+    assert.match(caveats, /agentix setup agy/);
     assert.match(caveats, /--shell fish/);
     assert.match(caveats, /new terminal/i);
     assert.match(caveats, /agentix setup codex --uninstall/);

@@ -164,12 +164,28 @@ Edit `~/.config/agentix/config.toml` for your environment, then start the servic
 brew services start tenfyzhong/tap/agentix
 ```
 
-#### Codex shell integration
+#### Host plugins and Codex shell integration
 
-Install Codex CLI 0.153.0 or later with the official standalone installer and
-use the default `[agent.codex]` endpoints. Check whether your Agentix build
-includes the integration with `agentix setup codex --help`. Agentix 0.9.2
-predates this command.
+Run `agentix setup` to install or incrementally update all detected Agentix
+integrations from a managed Git cache (`~/.cache/agentix/repository`):
+
+```sh
+agentix setup
+```
+
+When run with no target, `agentix setup` configures the Codex shell wrapper (if
+`codex` is on `PATH`) and installs or updates the `agentix-bridge` plugin for
+every detected host CLI (`agy`/`antigravity`, `claude`, `pi`, `omp`,
+`opencode`). You can also target one host directly (for example
+`agentix setup agy` or `agentix setup claude`), pass `--ref <branch-or-tag>` to
+select a specific Git ref, or pass `--uninstall` to remove integrations.
+Rerunning `agentix setup` performs an incremental `git fetch` and `git switch`
+instead of re-cloning.
+
+For Codex specifically, install Codex CLI 0.153.0 or later with the official
+standalone installer and use the default `[agent.codex]` endpoints. Check
+whether your Agentix build includes the integration with
+`agentix setup codex --help`. Agentix 0.9.2 predates this command.
 
 Run setup once per shell you use with Codex.
 
@@ -217,7 +233,22 @@ To build from the Agentix `main` branch instead, follow
 [Development versions](#development-versions), including the unlink step if the
 stable version is already installed.
 
-#### Obsidian integration
+#### Host plugins and Obsidian integration
+
+Run `taskix setup` to configure the Obsidian vault (when `config.toml` exists)
+and install or incrementally update the `taskix-manager` plugin for every
+detected host CLI (`codex`, `agy`/`antigravity`, `claude`, `pi`, `omp`,
+`opencode`):
+
+```sh
+taskix setup
+```
+
+You can also target a single integration (`taskix setup obsidian`,
+`taskix setup codex`, `taskix setup agy`, etc.), pass `--ref <branch-or-tag>`
+to select a Git ref, or pass `--uninstall` to remove host plugins. Rerunning
+`taskix setup` updates the managed Git cache incrementally instead of
+re-cloning.
 
 Taskix boards require Obsidian 1.14 or later with the built-in Bases plugin
 enabled. After initializing Taskix and configuring the vault, run

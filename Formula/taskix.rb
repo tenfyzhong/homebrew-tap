@@ -70,10 +70,17 @@ class Taskix < Formula
       When upgrading, keep your existing configuration and review the example
       for new settings.
 
-      After installation or upgrade, configure the Obsidian vault.
-      If taskix --help lists setup, run
+      After installation or upgrade, configure Obsidian and Taskix host plugins
+      (codex, agy, claude, pi, omp, opencode). If taskix --help lists setup, run:
+        taskix setup
+      Rerun `taskix setup` after upgrades to incrementally update plugins via Git
+      without re-cloning, or target a single integration such as:
         taskix setup obsidian
-      On older builds such as 0.9.2, use taskix obsidian setup instead.
+        taskix setup codex
+        taskix setup agy
+      Pass `--ref <branch-or-tag>` to select a specific Git ref, or `--uninstall`
+      to remove host plugins. On older builds such as 0.9.2, use
+      taskix obsidian setup instead.
 
       Configure [memory] in config.toml. Builds containing Agentix PR #200 load
       taskix.env beside config.toml; put TASKIX_MEMORY_ENABLED=true and provider
