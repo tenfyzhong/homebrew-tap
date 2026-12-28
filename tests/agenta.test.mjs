@@ -48,8 +48,6 @@ function withBottle(formula, tag) {
 
 test("prepares the tagged source recipe and removes obsolete bottles", async () => {
     const current = await originalFormula();
-    const service = current.match(/^  service do\n[\s\S]*?^  end$/m)?.[0];
-    assert.ok(service, "the formula defines an Agenta service");
     const base = current.replace(/^  bottle do\n[\s\S]*?^  end\n\n?/m, "");
     const tag = nextTag(base);
     for (const spelling of [tag, tag.slice(1)]) {
@@ -71,7 +69,7 @@ test("prepares the tagged source recipe and removes obsolete bottles", async () 
         assert.ok(bumped.formula.includes(nextSource.url));
         assert.ok(!bumped.formula.includes(fixture.url));
         assert.doesNotMatch(bumped.formula, /^  bottle do$/m);
-        assert.ok(bumped.formula.includes(service), "release updates preserve the service definition");
+        assert.doesNotMatch(bumped.formula, /^  service do$/m);
         const retry = await prepareUpdate(bumped.formula, { tag: next, request: nextSource.request });
         assert.equal(retry.changed, false);
         const sameRelease = await prepareUpdate(withBottle(bumped.formula, next), {
@@ -232,44 +230,12 @@ esac
     }
 });
 
-test("Homebrew generates login service files for the foreground Agenta daemon", {
-    skip: !hasHomebrew,
-    timeout: 60_000,
-}, async t => {
-    const directory = await mkdtemp(join(tmpdir(), "agenta-service-test-"));
-    t.after(() => rm(directory, { recursive: true, force: true }));
+test("Homebrew has no service for the on-demand Agenta daemon", { skip: !hasHomebrew }, () => {
     const ruby = `
         require "formulary"
-        require "plist"
         path = Pathname(ARGV.fetch(0))
         formula = Formulary.from_contents("agenta", path, path.read)
-        service = formula.service
-        raise "No Agenta service registered" unless service&.command?
-        puts JSON.generate(homebrew_prefix: HOMEBREW_PREFIX, home: Dir.home, opt_bin: formula.opt_bin.to_s,
-                           plist: Plist.parse_xml(service.to_plist), unit: service.to_systemd_unit)
+        abort "Agenta registers a Homebrew service" if formula.service&.command?
     `;
-    const config = JSON.parse(brewRuby(ruby, [fileURLToPath(formulaPath)], {
-        HOMEBREW_USER_CONFIG_HOME: directory,
-    }));
-    const executable = join(config.opt_bin, "agenta");
-    const stdout = join(config.homebrew_prefix, "var", "log", "agenta.log");
-    const stderr = join(config.homebrew_prefix, "var", "log", "agenta.err.log");
-    const path = config.plist.EnvironmentVariables.PATH.split(":");
-    assert.match(config.plist.Label, /^(?:sh\.brew|homebrew\.mxcl)\.agenta$/);
-    assert.deepEqual(config.plist.ProgramArguments, [executable, "serve"]);
-    assert.equal(config.plist.RunAtLoad, true);
-    assert.equal(config.plist.KeepAlive, true);
-    assert.equal(config.plist.StandardOutPath, stdout);
-    assert.equal(config.plist.StandardErrorPath, stderr);
-    assert.ok(path.includes(join(config.homebrew_prefix, "bin")));
-    assert.ok(path.includes(join(config.home, ".local", "bin")));
-    assert.ok(path.includes("/usr/bin"));
-
-    const unit = config.unit.split("\n");
-    assert.ok(unit.includes('ExecStart="' + executable + '" "serve"'));
-    assert.ok(unit.includes("WantedBy=default.target"));
-    assert.ok(unit.includes("Restart=on-failure"));
-    assert.ok(unit.includes('Environment="PATH=' + path.join(":") + '"'));
-    assert.ok(unit.includes("StandardOutput=append:" + stdout));
-    assert.ok(unit.includes("StandardError=append:" + stderr));
+    brewRuby(ruby, [fileURLToPath(formulaPath)]);
 });
