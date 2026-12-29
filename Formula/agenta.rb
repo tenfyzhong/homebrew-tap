@@ -65,6 +65,17 @@ class Agenta < Formula
     Utils.safe_popen_read(bin/"agenta", "help").include?("agenta completion ")
   end
 
+  def caveats
+    <<~EOS
+      After installing or upgrading the CLI, install or refresh agent plugins
+      for detected clients from https://github.com/tenfyzhong/agenta
+        agenta install
+
+      Preview commands and file paths with agenta install --dry-run.
+      Restart the affected clients to load the plugins.
+    EOS
+  end
+
   test do
     package_manifest = pkgshare/"agenta-local.json"
     version_string = if build.head? || package_manifest.file?

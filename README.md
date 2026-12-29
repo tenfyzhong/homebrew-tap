@@ -108,19 +108,22 @@ digest of the local build. Run `brew list --versions tenfyzhong/tap/agenta`
 to see the installed versions.
 
 Install Rex and sign in to at least one supported agent CLI before delegating.
-Set up the Agenta plugins from an on-demand build.
+After installing or upgrading the CLI, run the following to install agent
+plugins for detected clients from [GitHub](https://github.com/tenfyzhong/agenta).
 
 ```sh
-agenta setup
+agenta install
 agenta status
 ```
 
-Use `agenta setup codex claude` to select clients or
-`agenta setup --dry-run` to preview the installation. The first CLI request
+Use `agenta install codex claude` to select clients or
+`agenta install --dry-run` to preview the native commands and file paths.
+Restart the affected clients after installation. Use `agenta uninstall`
+to remove plugins while keeping the CLI and task data. The first CLI request
 that needs the daemon starts it. The daemon exits after 30 minutes of
 inactivity by default. Use `agenta paths` to locate configuration and state.
 
-See the [Agenta setup guide](https://github.com/tenfyzhong/agenta#setup)
+See the [Agenta plugin guide](https://github.com/tenfyzhong/agenta/blob/main/docs/plugins.md)
 for plugin installation and usage.
 
 ### Agentix
