@@ -72,6 +72,7 @@ brew services restart tenfyzhong/tap/agentix
 | --- | --- | --- |
 | [`agenta`](Formula/agenta.rb) | Coordinate local coding agents through a shared message bus. | [Agenta](https://github.com/tenfyzhong/agenta) |
 | [`agentix`](Formula/agentix.rb) | Control local coding-agent sessions from IM. | [Agentix](https://github.com/tenfyzhong/agentix) |
+| [`cntrace`](Formula/cntrace.rb) | Trace network paths, identify carrier networks and measure latency, jitter and loss. | [cntrace](https://github.com/tenfyzhong/cntrace) |
 | [`dashdog`](Formula/dashdog.rb) | Generate docsets for Dash. | [dashdog](https://github.com/tenfyzhong/dashdog) |
 | [`gg`](Formula/gg.rb) | Manage Go versions. | [gg](https://github.com/tenfyzhong/gg) |
 | [`gitai`](Formula/gitai.rb) | Generate Git commit messages, pull requests, and tags with AI assistance. | [gitai](https://github.com/tenfyzhong/gitai) |
@@ -190,6 +191,18 @@ after removal.
 ```sh
 agentix setup codex --uninstall
 ```
+
+### cntrace
+
+```sh
+brew install tenfyzhong/tap/cntrace
+cntrace --doctor
+cntrace --report example.com
+```
+
+Replace `example.com` with one IP address or domain. The formula installs Bash,
+Zsh and Fish completions. See the [user guide](https://github.com/tenfyzhong/cntrace#install)
+for platform permissions and usage.
 
 ### Taskix
 
