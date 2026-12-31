@@ -3,9 +3,20 @@
 class Cntrace < Formula
   desc "Trace network paths and identify Chinese carrier backbones"
   homepage "https://github.com/tenfyzhong/cntrace"
-  url "https://github.com/tenfyzhong/cntrace/archive/refs/tags/0.1.0.tar.gz"
-  sha256 "de4b616edc7d061471125614c24b97ecb3cb2fd9c1a2ce3bad0ba12d65091ba0"
+  url "https://github.com/tenfyzhong/cntrace/archive/refs/tags/0.1.1.tar.gz"
+  sha256 "84680ae1f91c7c115fa279587b0c871d0f8d5c206b320298283ffd6329f08bd5"
   license "MIT"
+
+  bottle do
+    root_url "https://github.com/tenfyzhong/cntrace/releases/download/0.1.1"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "279130a32a0a09cb01801ef2a77ae1b21913cd87fe5664f8554bbcb77f1ac2b1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "fcc7e56fa75cd7360161571f9ea40b4846a3fcb6adf56cb32d1c85c70d3e7c51"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "655089ba92e49661d40dd7ccd357fb1e42d86cb4f8d1002c8820f01a9db4a0b4"
+    sha256 cellar: :any_skip_relocation, tahoe:             "639f241df3d2641d215309efb64771aae9dd0231b3ad323d0abdabe4541afc26"
+    sha256 cellar: :any_skip_relocation, sequoia:           "387fc266e108e33a14cc0d1307820231a27ec6dd015bf4d8718bd66af21f8e10"
+    sha256 cellar: :any,                 arm64_linux:       "10369561d7890ca711ca0c0fb131ef23591ea76fa7669cbdae2c22f46e0d9ab3"
+    sha256 cellar: :any,                 x86_64_linux:      "a0a02eee17fa42cf6c2356414023e0a155e23ac5e30ffdf06aca64cf64f79203"
+  end
 
   depends_on "rust" => :build
 
@@ -13,6 +24,7 @@ class Cntrace < Formula
     ENV.prepend_path "PATH", formula_opt_bin("rust") if OS.mac? && Hardware::CPU.intel?
     system "cargo", "install", *std_cargo_args
     doc.install "README.md", "LICENSE", "THIRD_PARTY.md"
+    doc.install "README.zh-CN.md" if File.exist?("README.zh-CN.md")
     (bash_completion/"cntrace").write <<~'CNTRACE_BASH'
       _cntrace() {
           local i cur prev opts cmd
