@@ -3,19 +3,19 @@
 class Cntrace < Formula
   desc "Trace network paths and identify Chinese carrier backbones"
   homepage "https://github.com/tenfyzhong/cntrace"
-  url "https://github.com/tenfyzhong/cntrace/archive/refs/tags/0.1.1.tar.gz"
-  sha256 "84680ae1f91c7c115fa279587b0c871d0f8d5c206b320298283ffd6329f08bd5"
+  url "https://github.com/tenfyzhong/cntrace/archive/refs/tags/0.1.2.tar.gz"
+  sha256 "a76b9aea44b8f7bda75e4bcf548ea8ad3c96727c5e5a17042391545323155a7f"
   license "MIT"
 
   bottle do
-    root_url "https://github.com/tenfyzhong/cntrace/releases/download/0.1.1"
-    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "279130a32a0a09cb01801ef2a77ae1b21913cd87fe5664f8554bbcb77f1ac2b1"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "fcc7e56fa75cd7360161571f9ea40b4846a3fcb6adf56cb32d1c85c70d3e7c51"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "655089ba92e49661d40dd7ccd357fb1e42d86cb4f8d1002c8820f01a9db4a0b4"
-    sha256 cellar: :any_skip_relocation, tahoe:             "639f241df3d2641d215309efb64771aae9dd0231b3ad323d0abdabe4541afc26"
-    sha256 cellar: :any_skip_relocation, sequoia:           "387fc266e108e33a14cc0d1307820231a27ec6dd015bf4d8718bd66af21f8e10"
-    sha256 cellar: :any,                 arm64_linux:       "10369561d7890ca711ca0c0fb131ef23591ea76fa7669cbdae2c22f46e0d9ab3"
-    sha256 cellar: :any,                 x86_64_linux:      "a0a02eee17fa42cf6c2356414023e0a155e23ac5e30ffdf06aca64cf64f79203"
+    root_url "https://github.com/tenfyzhong/cntrace/releases/download/0.1.2"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "ac179a6237a911307f151ec7dccb8d22b4aa4f739e47f5fe5e21255c49965e87"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e58a7d0f7494879db405b5e06906de070880d6cb1d222335c0e295b84848bc44"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "0be2aa6bad7bd4b3a9c3edc1a771ad14ae67f1a220f06ba9316914aa706af6f2"
+    sha256 cellar: :any_skip_relocation, tahoe:             "3caefd965be098faa232e3370e048a4899e3b52e0b839ea4d3a278e326399e1c"
+    sha256 cellar: :any_skip_relocation, sequoia:           "1bf814770387a93c1adde8b7939675a79c33e3bd40e481dbc4a4c46315bcff23"
+    sha256 cellar: :any,                 arm64_linux:       "06d21f6ce07635e0860187c6211b7479cd29c778812553899eb996b5a3754422"
+    sha256 cellar: :any,                 x86_64_linux:      "31c5316248662d221cea0103319418e36d664d95278a5e3b624447c632cd26f6"
   end
 
   depends_on "rust" => :build
@@ -167,8 +167,8 @@ class Cntrace < Formula
           _arguments "${_arguments_options[@]}" : \
       '-p+[Set the TCP or UDP destination port (1–65535).]:PORT:_default' \
       '--port=[Set the TCP or UDP destination port (1–65535).]:PORT:_default' \
-      '-q+[Set the number of rounds (1–1000, default\: 3 for a trace or 20 for a report).]:COUNT:_default' \
-      '--queries=[Set the number of rounds (1–1000, default\: 3 for a trace or 20 for a report).]:COUNT:_default' \
+      '-q+[Set probes per hop for quick traces or rounds for reports and JSON (1–1000, default 3 or 20 with --report).]:COUNT:_default' \
+      '--queries=[Set probes per hop for quick traces or rounds for reports and JSON (1–1000, default 3 or 20 with --report).]:COUNT:_default' \
       '-m+[Set the maximum hop count (1–254, default\: 30).]:HOPS:_default' \
       '--max-hops=[Set the maximum hop count (1–254, default\: 30).]:HOPS:_default' \
       '--timeout=[Set the probe timeout in milliseconds (1–60000, default\: 1000).]:MS:_default' \
@@ -214,7 +214,7 @@ class Cntrace < Formula
     CNTRACE_ZSH
     (fish_completion/"cntrace.fish").write <<~'CNTRACE_FISH'
       complete -c cntrace -s p -l port -d 'Set the TCP or UDP destination port (1–65535).' -r
-      complete -c cntrace -s q -l queries -d 'Set the number of rounds (1–1000, default: 3 for a trace or 20 for a report).' -r
+      complete -c cntrace -s q -l queries -d 'Set probes per hop for quick traces or rounds for reports and JSON (1–1000, default 3 or 20 with --report).' -r
       complete -c cntrace -s m -l max-hops -d 'Set the maximum hop count (1–254, default: 30).' -r
       complete -c cntrace -l timeout -d 'Set the probe timeout in milliseconds (1–60000, default: 1000).' -r
       complete -c cntrace -s i -l interface -d 'Use the specified non-tunnel network interface.' -r
